@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      margin: 30px;
+    }
+
+    h1 {
+      color: #1e3a8a;
+    }
+
+    form {
+      background-color: #ffffff;
+      padding: 20px;
+      width: 320px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: #2563eb;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    table {
+      background-color: #ffffff;
+      border-collapse: collapse;
+      width: 500px;
+    }
+
+    th, td {
+      border: 1px solid #94a3b8;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #1e3a8a;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>Student Management System</h1>
+  <p>Student List:</p>
+  <form id="studentForm">
+    <label>Naam:</label><br>
+    <input type="text" id="nameInput" placeholder="Student Name" required><br><br>
+
+    <label>Roll Number:</label><br>
+    <input type="number" id="rollInput" placeholder="Roll number" required><br><br>
+
+    <label>Course:</label><br>
+    <input type="text" id="courseInput" placeholder="Ex: BCA, B.Sc" required><br><br>
+
+    <button type="submit">Add Student</button>
+  </form>
+
+  <h2>Students List</h2>
+  <table id="studentTable">
+    <tr>
+      <th>Roll No</th>
+      <th>Naam</th>
+      <th>Course</th>
+      <th>Action</th>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>Satyam kumar sahu</td>
+      <td>Btech</td>
+      <td><button type="button" onclick="deleteRow(this)">Delete</button></td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>Rahul Sharma</td>
+      <td>BCA</td>
+      <td><button type="button" onclick="deleteRow(this)">Delete</button></td>
+    </tr>
+  </table>
+ <script>
+    const form = document.getElementById("studentForm");
+    const table = document.getElementById("studentTable");
+    const STORAGE_KEY = "studentsDataV1";
+
+    function saveStudents() {
+      const rows = table.querySelectorAll("tr");
+      const students = [];
+
+      for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].querySelectorAll("td");
+        if (cells.length >= 3) {
+          students.push({
+            roll: cells[0].textContent.trim(),
+            name: cells[1].textContent.trim(),
+            course: cells[2].textContent.trim()
+          });
+        }
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    function appendStudentRow(student) {
+      const newRow = table.insertRow();
+      newRow.insertCell(0).textContent = student.roll;
+      newRow.insertCell(1).textContent = student.name;
+      newRow.insertCell(2).textContent = student.course;
+
+      const actionCell = newRow.insertCell(3);
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "Delete";
+      delBtn.onclick = function () {
+        deleteRow(this);
+      };
+      actionCell.appendChild(delBtn);
+    }
+
+    function deleteRow(button) {
+      const row = button.parentElement.parentElement;
+      const name = row.cells[1] ? row.cells[1].textContent : "this student";
+      if (confirm(`Kya aap ${name} ka record delete karna chahte hain?`)) {
+        row.remove();
+        saveStudents();
+      }
+    }
+
+    function loadStudents() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === null) {
+        saveStudents();
+        return;
+      }
+
+      const students = JSON.parse(saved);
+      while (table.rows.length > 1) {
+        table.deleteRow(1);
+      }
+      students.forEach(appendStudentRow);
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const roll = document.getElementById("rollInput").value.trim();
+      const name = document.getElementById("nameInput").value.trim();
+      const course = document.getElementById("courseInput").value.trim();
+
+      if (!roll || !name || !course) return;
+
+      appendStudentRow({ roll, name, course });
+      saveStudents();
+      form.reset();
+    });
+
+    loadStudents();
+  </script>
+</body>
+</html>
