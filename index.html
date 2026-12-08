@@ -1,175 +1,214 @@
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Management System</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f9;
-      margin: 30px;
-    }
-
-    h1 {
-      color: #1e3a8a;
-    }
-
-    form {
-      background-color: #ffffff;
-      padding: 20px;
-      width: 320px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      margin-bottom: 25px;
-    }
-
-    input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 4px;
-      box-sizing: border-box;
-    }
-
-    button {
-      background-color: #2563eb;
-      color: white;
-      padding: 10px 16px;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-
-    table {
-      background-color: #ffffff;
-      border-collapse: collapse;
-      width: 500px;
-    }
-
-    th, td {
-      border: 1px solid #94a3b8;
-      padding: 10px;
-      text-align: left;
-    }
-
-    th {
-      background-color: #1e3a8a;
-      color: white;
-    }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f4f6f9; color: #1f2937; padding: 20px; }
+    .container { max-width: 920px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { margin-top: 0; font-size: 24px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .badge { background: #e0ecff; color: #1d4ed8; padding: 6px 12px; border-radius: 999px; font-weight: bold; font-size: 14px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    input, select, button { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    button { cursor: pointer; border: none; font-weight: bold; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-edit { background: #f59e0b; color: #fff; padding: 6px 10px; }
+    .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .controls input, .controls select { flex: 1; min-width: 180px; }
+    .msg { min-height: 20px; margin-bottom: 10px; color: #15803d; font-weight: bold; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+    th { background: #f8fafc; }
+    .actions { display: flex; gap: 6px; }
+    .empty { text-align: center; padding: 24px; color: #64748b; }
   </style>
 </head>
 <body>
-  <h1>Student Management System</h1>
-  <p>Student List:</p>
-  <form id="studentForm">
-    <label>Naam:</label><br>
-    <input type="text" id="nameInput" placeholder="Student Name" required><br><br>
+  <div class="container">
+    <div class="topbar">
+      <h1>Student Management System</h1>
+      <span class="badge" id="totalCount">Total Students: 0</span>
+    </div>
 
-    <label>Roll Number:</label><br>
-    <input type="number" id="rollInput" placeholder="Roll number" required><br><br>
+    <form id="studentForm">
+      <input type="text" id="rollNo" placeholder="Roll No *" required />
+      <input type="text" id="studentName" placeholder="Student Name *" required />
+      <input type="text" id="studentClass" placeholder="Class / Course *" required />
+      <button type="submit" class="btn-primary" id="submitBtn">Add Student</button>
+      <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none;">Cancel</button>
+    </form>
 
-    <label>Course:</label><br>
-    <input type="text" id="courseInput" placeholder="Ex: BCA, B.Sc" required><br><br>
+    <div class="msg" id="statusMsg"></div>
 
-    <button type="submit">Add Student</button>
-  </form>
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search by name or roll no..." />
+      <select id="sortSelect">
+        <option value="default">Sort: Default</option>
+        <option value="nameAsc">Name (A - Z)</option>
+        <option value="rollAsc">Roll No (Ascending)</option>
+      </select>
+      <button type="button" class="btn-secondary" id="exportBtn">Export JSON</button>
+      <button type="button" class="btn-danger" id="clearAllBtn">Clear All</button>
+    </div>
 
-  <h2>Students List</h2>
-  <table id="studentTable">
-    <tr>
-      <th>Roll No</th>
-      <th>Naam</th>
-      <th>Course</th>
-      <th>Action</th>
-    </tr>
-    <tr>
-      <td>10</td>
-      <td>Satyam kumar sahu</td>
-      <td>Btech</td>
-      <td><button type="button" onclick="deleteRow(this)">Delete</button></td>
-    </tr>
-    <tr>
-      <td>11</td>
-      <td>Rahul Sharma</td>
-      <td>BCA</td>
-      <td><button type="button" onclick="deleteRow(this)">Delete</button></td>
-    </tr>
-  </table>
- <script>
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Name</th>
+          <th>Class / Course</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="studentTableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "students_data_v1";
+    let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let editIndex = null;
+
     const form = document.getElementById("studentForm");
-    const table = document.getElementById("studentTable");
-    const STORAGE_KEY = "studentsDataV1";
+    const rollInput = document.getElementById("rollNo");
+    const nameInput = document.getElementById("studentName");
+    const classInput = document.getElementById("studentClass");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const tbody = document.getElementById("studentTableBody");
+    const totalCount = document.getElementById("totalCount");
+    const statusMsg = document.getElementById("statusMsg");
 
-    function saveStudents() {
-      const rows = table.querySelectorAll("tr");
-      const students = [];
-
-      for (let i = 1; i < rows.length; i++) {
-        const cells = rows[i].querySelectorAll("td");
-        if (cells.length >= 3) {
-          students.push({
-            roll: cells[0].textContent.trim(),
-            name: cells[1].textContent.trim(),
-            course: cells[2].textContent.trim()
-          });
-        }
-      }
-
+    function saveAndRender(message = "") {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
-    }
-
-    function appendStudentRow(student) {
-      const newRow = table.insertRow();
-      newRow.insertCell(0).textContent = student.roll;
-      newRow.insertCell(1).textContent = student.name;
-      newRow.insertCell(2).textContent = student.course;
-
-      const actionCell = newRow.insertCell(3);
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.textContent = "Delete";
-      delBtn.onclick = function () {
-        deleteRow(this);
-      };
-      actionCell.appendChild(delBtn);
-    }
-
-    function deleteRow(button) {
-      const row = button.parentElement.parentElement;
-      const name = row.cells[1] ? row.cells[1].textContent : "this student";
-      if (confirm(`Kya aap ${name} ka record delete karna chahte hain?`)) {
-        row.remove();
-        saveStudents();
+      if (message) {
+        statusMsg.textContent = message;
+        setTimeout(() => { statusMsg.textContent = ""; }, 2500);
       }
+      renderTable();
     }
 
-    function loadStudents() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === null) {
-        saveStudents();
+    function renderTable() {
+      const query = searchInput.value.trim().toLowerCase();
+      const sortBy = sortSelect.value;
+
+      let list = students.map((item, idx) => ({ ...item, originalIndex: idx }));
+
+      if (query) {
+        list = list.filter(s =>
+          s.name.toLowerCase().includes(query) ||
+          s.roll.toLowerCase().includes(query) ||
+          s.course.toLowerCase().includes(query)
+        );
+      }
+
+      if (sortBy === "nameAsc") {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (sortBy === "rollAsc") {
+        list.sort((a, b) => a.roll.localeCompare(b.roll, undefined, { numeric: true }));
+      }
+
+      totalCount.textContent = Total Students: ${students.length};
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = <tr><td colspan="4" class="empty">कोई रिकॉर्ड नहीं मिला। नया स्टूडेंट जोड़ें।</td></tr>;
         return;
       }
 
-      const students = JSON.parse(saved);
-      while (table.rows.length > 1) {
-        table.deleteRow(1);
-      }
-      students.forEach(appendStudentRow);
+      list.forEach((student) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(student.roll)}</td>
+          <td>${escapeHtml(student.name)}</td>
+          <td>${escapeHtml(student.course)}</td>
+          <td class="actions">
+            <button class="btn-edit" onclick="startEdit(${student.originalIndex})">Edit</button>
+            <button class="btn-danger" onclick="deleteStudent(${student.originalIndex})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
 
-      const roll = document.getElementById("rollInput").value.trim();
-      const name = document.getElementById("nameInput").value.trim();
-      const course = document.getElementById("courseInput").value.trim();
-
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const roll = rollInput.value.trim();
+      const name = nameInput.value.trim();
+      const course = classInput.value.trim();
       if (!roll || !name || !course) return;
 
-      appendStudentRow({ roll, name, course });
-      saveStudents();
+      if (editIndex === null) {
+        students.push({ roll, name, course });
+        saveAndRender("Student add हो गया!");
+      } else {
+        students[editIndex] = { roll, name, course };
+        editIndex = null;
+        submitBtn.textContent = "Add Student";
+        cancelEditBtn.style.display = "none";
+        saveAndRender("Student update हो गया!");
+      }
       form.reset();
     });
 
-    loadStudents();
+    window.startEdit = function(index) {
+      const s = students[index];
+      rollInput.value = s.roll;
+      nameInput.value = s.name;
+      classInput.value = s.course;
+      editIndex = index;
+      submitBtn.textContent = "Update Student";
+      cancelEditBtn.style.display = "inline-block";
+    };
+
+    cancelEditBtn.addEventListener("click", () => {
+      editIndex = null;
+      form.reset();
+      submitBtn.textContent = "Add Student";
+      cancelEditBtn.style.display = "none";
+    });
+
+    window.deleteStudent = function(index) {
+      students.splice(index, 1);
+      if (editIndex === index) cancelEditBtn.click();
+      saveAndRender("Student delete हो गया!");
+    };
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(students, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "students-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      statusMsg.textContent = "JSON backup डाउनलोड हो गया!";
+      setTimeout(() => { statusMsg.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (students.length === 0) return;
+      if (confirm("क्या आप सारे स्टूडेंट रिकॉर्ड हटाना चाहते हैं?")) {
+        students = [];
+        saveAndRender("सारा डेटा क्लियर कर दिया गया।");
+      }
+    });
+
+    searchInput.addEventListener("input", renderTable);
+    sortSelect.addEventListener("change", renderTable);
+
+    renderTable();
   </script>
 </body>
 </html>
