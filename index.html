@@ -115,11 +115,11 @@
         list.sort((a, b) => a.roll.localeCompare(b.roll, undefined, { numeric: true }));
       }
 
-      totalCount.textContent = Total Students: ${students.length};
+      totalCount.textContent = `Total Students: ${students.length}`;
       tbody.innerHTML = "";
 
       if (list.length === 0) {
-        tbody.innerHTML = <tr><td colspan="4" class="empty">कोई रिकॉर्ड नहीं मिला। नया स्टूडेंट जोड़ें।</td></tr>;
+        tbody.innerHTML = `<tr><td colspan="4" class="empty">कोई रिकॉर्ड नहीं मिला। नया स्टूडेंट जोड़ें।</td></tr>`;
         return;
       }
 
